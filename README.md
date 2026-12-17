@@ -1,4 +1,4 @@
-# AX300 Vessel Application Assessment (Beta 0.4.1)
+# AX300 Vessel Application Assessment (Beta 0.4.2)
 
 Single-page web app (PWA) for AX300 repower and new-build screening. Runs in the phone browser and can be added to the home screen. All data stays on the device unless the user shares a report.
 
