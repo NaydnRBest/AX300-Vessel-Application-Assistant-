@@ -278,7 +278,7 @@ function report(v){
  function kv(a){return a.map(function(x){var y=x[1];return'<div class="kv"><span>'+x[0]+"</span><b>"+esc(y===""||y==null||y!==y?"–":y)+"</b></div>"}).join("")}
  function sec(t,a){return"<h3>"+t+'</h3><div class="kvs">'+kv(a)+"</div>"}
  var x=function(a,d){return f(n(a),d)};
- var h='<div class="row noprint"><button class="red" id="sh">Share report</button><button id="pr">Print / Save PDF</button><button id="bk">Edit inputs</button></div><div class="noprint"><label>Send to (email)</label><input id="em" type="email" inputmode="email" placeholder="you@company.com" value="'+esc(load("ax300.mail",""))+'"><p class="mut">Share opens your phone share sheet with the report file attached; choose Mail. Import the file on the Saved tab. Photos are not included in the file.</p></div>';
+ var h='<div class="row noprint"><button class="red" id="sh">Share PDF</button><button id="xp">Export Excel</button><button id="js">Export JSON backup</button><button id="pr">Print / Save PDF</button><button id="bk">Edit inputs</button></div><p class="mut noprint">Choose Mail in the share sheet. Excel exports an input map for the audit workbook. JSON is for app backup and import.</p>';
  h+='<div class="report-brand"><img class="report-mark" alt="Caudwell Marine" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOkAAAB3AgMAAACbNY9DAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAJUExURT05NT05Nf///+9a7OMAAAABdFJOUwBA5thmAAAAAWJLR0QCZgt8ZAAAAAd0SU1FB+oLGBYGN286AW4AAAKySURBVFjD7ZhLjsMgDIZBKvsuwn04ghfk/lcZwEDMI5MfqtnMjCWqJuKrjR9gqlQv5pyIU5DM0NNDqJ6yJ8TaOUvbJmNG6/ksyGg7d6lBjL5RoBGj7c0cRO8nrLljHcDW9ZYkcfwAsPq8fqVhn1GhwErWQElZ2aaEDFQM1aENayHWzlmCWN+6mVmsjsLK7Fg62MYRPDqyUHhTJM2ERdBo3shiIYqs3mZzOJqKxUKU5g16UTbYN7Do3l6DtMHqkUVDFPPAdCxWgWyg7lkwRCXvZYywCkwzc5C8fIOyvmexCsyrsx3rYPbsWLACeSpXoWBRNKupe85KeMvyrv0KD29x68Xi4S3hFCwtsEnPdabg4S3pK1i3wCa/1jN0Ibw1F7LipRAFtlmgXWHbZgdqcaQmsUKotZLT5T634qp2vlkzORpNk6+Y6OotDbbOM6OXTRbIqqeYySYvq60uWvaUULjuqbrQDU9FSdiOpxQHdiO4LMFNW55io/F74CDwNXCueFftvqeirOzpg9HbJv/L75ByQKc/ItKxbUnn09OrPPgF5a6lJBz3u7nt5XbBUn3JrL1hrWSdkSxFNp6+D6ydsF4XlubsKVnqWae40fmOVRDrepauR8Eqvuxk1uV2dImNCsP4hFUbbApOfNLNXwYga844uMnzd6yfscYbH1j/wHYxymzUGuht9txj2cthymfsd35+YpfjyxkZxg+wuY4yW4o+X8xsYssFIO8QZMU+Fev3juWh5fvK2p9hSdWdcs6ahm3W5Z5YJVjLZtQUDAzlMWf/5Q+JVYqziEov+gqPTh3ppXtgdcxCpd7pk5ilxD7pfTtzFPZVPvWBsfSasAZjj2PCagexho5xvYoO4Hr3TipM5+dgDqJXKWFz+Mrs6wPWrLOmsDHoi6wu683J5p5wKZV9z9gvL5SuqZ+jLOAAAAAldEVYdGRhdGU6Y3JlYXRlADIwMjYtMTEtMjRUMjI6MDY6NTUrMDA6MDBaEXtOAAAAJXRFWHRkYXRlOm1vZGlmeQAyMDI2LTExLTI0VDIyOjA2OjU1KzAwOjAwK0zD8gAAACh0RVh0ZGF0ZTp0aW1lc3RhbXAAMjAyNi0xMS0yNFQyMjowNjo1NSswMDowMHxZ4i0AAAAASUVORK5CYII="></div><div class="card"><h4>AX300 Application Report</h4><b>'+esc(S.name||"Unnamed vessel")+'</b><br><span class="mut">'+esc(S.company||"–")+" · "+esc(S.location||"–")+"<br>Prepared by "+esc(S.prep||"–")+" · "+new Date().toLocaleDateString()+"</span></div>";
  h+='<div class="ban '+bcls(r)+'"><span class="mut">OVERALL DECISION</span><b>'+esc(r.dec)+'</b><span class="mut">'+esc(r.next)+"</span></div>";
  h+=sec("Customer requirements",[["Minimum speed",x(S.minKn)+" kn"],["Desired top speed",x(S.topKn)+" kn"],["Desired cruise",x(S.cruKn)+" kn"],["Hull design speed (reference only)",S.designKn?x(S.designKn)+" kn":""],["Vessel use",S.use],["Persons onboard",S.persons],["Fuel capacity",S.fuelCap?x(S.fuelCap,0)+" L":""]]);
@@ -294,6 +294,8 @@ function report(v){
  v.innerHTML=h;
  document.getElementById("pr").onclick=function(){window.print()};
  document.getElementById("sh").onclick=shareReport;
+ document.getElementById("xp").onclick=function(){downloadFile(excelReport(),reportName("xlsx"))};
+ document.getElementById("js").onclick=function(){var r=calc(S);downloadFile(new Blob([JSON.stringify(payload(r,fuel(S,r)))],{type:"application/json"}),reportName("json"))};
  document.getElementById("bk").onclick=function(){tab="assess";location.hash="assess";draw()}}
 
 function ref(v){
@@ -332,17 +334,69 @@ function summary(r,F){var nm=r.cases[1],fl=r.cases[2];
 function payload(r,F){var inp={};keysOK().forEach(function(k){if(S[k]!=null&&S[k]!=="")inp[k]=S[k]});
  return{app:"ax300-assessment",v:1,created:new Date().toISOString(),inputs:inp,constants:R,
  results:{decision:r.dec,note:r.next,cases:r.cases.map(function(c){return{name:c.name,kg:c.m,kn:c.kn,reqPitch:c.req,candidate:c.cand,status:c.st}}),fuel:F},summary:summary(r,F)}}
-async function shareReport(){
- var r=calc(S),F=fuel(S,r),pl=payload(r,F),json=JSON.stringify(pl,null,1),
- name="AX300_"+(S.name||"vessel").replace(/[^A-Za-z0-9]+/g,"_")+"_"+new Date().toISOString().slice(0,10)+".json",
- to=(document.getElementById("em").value||"").trim(),subj="AX300 Assessment - "+(S.name||"vessel")+" - "+r.dec;
- save("ax300.mail",to);
- try{var fl=new File([json],name,{type:"application/json"});
-  if(navigator.canShare&&navigator.canShare({files:[fl]})){await navigator.share({files:[fl],title:subj,text:pl.summary});return}}catch(e){if(e&&e.name==="AbortError")return}
- try{var d=window.claude&&await window.claude.use("downloads");
-  if(d)await d.save({filename:name,data:json});
-  else{var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([json],{type:"application/json"}));a.download=name;a.click()}}catch(e){}
- location.href="mailto:"+encodeURIComponent(to)+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(pl.summary+"\n\nAttach the downloaded file: "+name)}
+var APP_RELEASE="0.4.2";
+function reportName(ext){return "AX300_"+(S.name||"vessel").replace(/[^A-Za-z0-9]+/g,"_")+"_"+new Date().toISOString().slice(0,10)+"."+ext}
+function downloadFile(blob,name){var url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},30000)}
+function pdfReport(){
+ var r=calc(S), F=fuel(S,r), lines=[summary(r,F),"Application: "+S.application,"Hull: "+S.hullForm+" / "+S.regime,
+ "Planing C used: "+f(n(S.C),1)+(S.hullForm==="Multihull"?"; "+"No hull-specific calibration in this release.":""),
+ "Reference: "+(S.catSource||"-")+"; speed "+f(n(S.catKn))+" kn; weight "+f(n(S.catKg),0)+" kg; total shaft hp "+f(n(S.catHp),0),
+ "Engines: "+(S.engines||"-")+"; total shaft hp: "+f(r.hpT,0)+"; slip: "+f(n(S.slip))+"%; ratio: "+R.ratio+"; RPM: "+R.rpm,
+ "Version "+APP_RELEASE,"","Assessment inputs"].concat(FIELDS.filter(function(d){return d[0]!=="#"&&(!d[5]||d[5](S))&&S[d[1]]!=null&&S[d[1]]!==""}).map(function(d){return d[0]+": "+S[d[1]]}),
+ ["","Loading cases",...r.cases.map(function(c){return c.name+": "+f(c.m,0)+" kg; estimate "+f(c.kn)+" kn; pitch required "+f(c.req,2)+" in; candidate "+f(c.cand)+" in; "+c.st})]).join("\n").replace(/[^\x20-\x7E\n]/g,"-").split("\n").flatMap(function(l){return l.match(/.{1,88}/g)||[""]});
+ var o=["<< /Type /Catalog /Pages 2 0 R >>","","<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"], pages=[];
+ function add(x){o.push(x);return o.length}
+ function page(stream,resources){var k=add("<< /Length "+stream.length+" >>\nstream\n"+stream+"\nendstream");pages.push(add("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources "+resources+" /Contents "+k+" 0 R >>")+" 0 R")}
+ function lit(t){return t.replace(/[\\()]/g,"\\$&")}
+ for(var i=0;i<lines.length;i+=44)page("BT /F1 11 Tf 15 TL 48 744 Td "+lines.slice(i,i+44).map(function(l){return "("+lit(l)+") Tj T*"}).join("\n")+" ET","<< /Font << /F1 3 0 R >> >>");
+ vesselPhotos(S).forEach(function(p,i){
+  var data=atob(p.src.split(",")[1]), k=2,w,h;
+  while(k+8<data.length&&data.charCodeAt(k)===255){var m=data.charCodeAt(k+1),len=data.charCodeAt(k+2)*256+data.charCodeAt(k+3);if([192,193,194].includes(m)){h=data.charCodeAt(k+5)*256+data.charCodeAt(k+6);w=data.charCodeAt(k+7)*256+data.charCodeAt(k+8);break}if(len<2)break;k+=2+len}
+  if(!(w>0&&h>0))return;
+  var img=add("<< /Type /XObject /Subtype /Image /Width "+w+" /Height "+h+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+data.length+" >>\nstream\n"+data+"\nendstream");
+  var scale=Math.min(516/w,650/h);
+  page("BT /F1 14 Tf 48 744 Td (Vessel photo "+(i+1)+") Tj ET\nq "+(w*scale).toFixed(2)+" 0 0 "+(h*scale).toFixed(2)+" 48 62 cm /Im Do Q","<< /Font << /F1 3 0 R >> /XObject << /Im "+img+" 0 R >> >>");
+ });
+ o[1]="<< /Type /Pages /Kids ["+pages.join(" ")+"] /Count "+pages.length+" >>";
+ var pdf="%PDF-1.4\n", offsets=[0];o.forEach(function(obj,i){offsets.push(pdf.length);pdf+=(i+1)+" 0 obj\n"+obj+"\nendobj\n"});
+ var x=pdf.length;pdf+="xref\n0 "+offsets.length+"\n0000000000 65535 f \n"+offsets.slice(1).map(function(v){return String(v).padStart(10,"0")+" 00000 n \n"}).join("")+"trailer\n<< /Size "+offsets.length+" /Root 1 0 R >>\nstartxref\n"+x+"\n%%EOF\n";
+ return new Blob([Uint8Array.from(pdf,function(c){return c.charCodeAt(0)})],{type:"application/pdf"});
+}
+async function shareReport(){var blob=pdfReport(),name=reportName("pdf");
+ if(typeof File==="function"){
+  var file=new File([blob],name,{type:blob.type});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e.name==="AbortError")return}
+ }
+ downloadFile(blob,name);alert("PDF downloaded. Attach it from Files in your email app.");
+}
+function zipFiles(files){
+ var e=new TextEncoder(),parts=[],central=[],offset=0,size=0;
+ function head(n){var a=new Uint8Array(n),d=new DataView(a.buffer);return [a,function(i,v){d.setUint16(i,v,true)},function(i,v){d.setUint32(i,v,true)}]}
+ Object.keys(files).forEach(function(path){var name=e.encode(path),data=e.encode(files[path]),crc=-1;data.forEach(function(x){crc^=x;for(var j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)});crc=~crc;
+ var [a,h,w]=head(30);w(0,0x04034b50);h(4,20);w(14,crc);w(18,data.length);w(22,data.length);h(26,name.length);
+ var [b,g,z]=head(46);z(0,0x02014b50);g(4,20);g(6,20);z(16,crc);z(20,data.length);z(24,data.length);g(28,name.length);z(42,offset);
+ parts.push(a,name,data);central.push(b,name);offset+=a.length+name.length+data.length;size+=b.length+name.length;
+ });
+ var [a,h,w]=head(22);w(0,0x06054b50);h(8,central.length/2);h(10,central.length/2);w(12,size);w(16,offset);
+ return new Blob(parts.concat(central,[a]),{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function excelReport(){
+ var r=calc(S),map={name:"E6",company:"B6",location:"H6",prep:"B7",use:"K16",application:"B25",hullForm:"E16",loa:"B30",beam:"K30",dens:"H10",engines:"E15",helms:"H15",dock:"K15",persons:"H17",mNorm:"H20",mFull:"E20",fuelCap:"K20",topKn:"B21",cruKn:"E21",minKn:"H21"};
+ var rows=[["Field","Value","Unit","Rev J input sheet","Cell","Import note"]];
+ FIELDS.forEach(function(d){if(d[0]==="#")return;var k=d[1],v=S[k];if(d[2]!=="s"&&d[2]!=="t"&&v!=null&&v!=="")v=n(v);
+ var cell=map[k],label=d[0],u=(label.match(/\((kg|kn|m|L)\)$/)||[])[1]||(/ kg$/.test(label)?"kg":k==="slip"?"%":"");
+ rows.push([label,v,u,cell?"1 Initial Evaluation":"",cell||"",k==="fuelCap"?"Set L20 to Liters before pasting.":cell?"Paste value only.":"Reference only; no verified Rev J input mapping."]);});
+ rows.push(["App version",APP_RELEASE],["Applied planing C",n(S.C)],["Crouch basis",S.hullForm==="Multihull"?"No hull-specific calibration in this release.":"User-entered assumption"],["Total shaft power",r.hpT,"hp"],["Gear ratio",R.ratio],["Rated WOT",R.rpm,"rpm"],["Assessment decision",r.dec],["Decision basis",r.next],[],["Load case","Mass kg","Estimated kn","Required pitch in","Candidate pitch in","Status"]);
+ r.cases.forEach(function(c){rows.push([c.name,c.m,c.kn,c.req,c.cand,c.st])});
+ var ss="http://schemas.openxmlformats.org/spreadsheetml/2006/main", rel="http://schemas.openxmlformats.org/package/2006/relationships", office="http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+ var xml=rows.map(function(row,j){return '<row r="'+(j+1)+'">'+row.map(function(v,i){if(v==null||v===""||typeof v==="number"&&!isFinite(v))return "";var a=String.fromCharCode(65+i)+(j+1);return typeof v==="number"?'<c r="'+a+'"><v>'+v+'</v></c>':'<c r="'+a+'" t="inlineStr"><is><t xml:space="preserve">'+esc(String(v).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,""))+'</t></is></c>'}).join("")+'</row>'}).join("");
+ return zipFiles({
+ "[Content_Types].xml":'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+ "_rels/.rels":'<Relationships xmlns="'+rel+'"><Relationship Id="rId1" Type="'+office+'/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+ "xl/workbook.xml":'<workbook xmlns="'+ss+'" xmlns:r="'+office+'"><sheets><sheet name="AX300 Import" sheetId="1" r:id="rId1"/></sheets></workbook>',
+ "xl/_rels/workbook.xml.rels":'<Relationships xmlns="'+rel+'"><Relationship Id="rId1" Type="'+office+'/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+ "xl/worksheets/sheet1.xml":'<worksheet xmlns="'+ss+'"><cols><col min="1" max="2" width="34" customWidth="1"/><col min="3" max="3" width="12" customWidth="1"/><col min="4" max="6" width="28" customWidth="1"/></cols><sheetData>'+xml+'</sheetData></worksheet>'});
+}
 function importFile(file,done){
  if(!file)return;if(file.size>200000){alert("File too large to be an AX300 report.");return}
  var rd=new FileReader();rd.onload=function(){
